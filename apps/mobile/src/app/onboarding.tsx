@@ -31,6 +31,7 @@ export default function OnboardingScreen() {
   const [phone, setPhone] = useState('');
   const [currency, setCurrency] = useState('BDT');
   const [businessType, setBusinessType] = useState<BusinessType>('RETAIL');
+  const [samplePrices, setSamplePrices] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,8 +47,8 @@ export default function OnboardingScreen() {
         currency,
         language,
         businessType,
-        // Release 1 has one template; a repair shop starts with its price list.
-        ...(businessType !== 'RETAIL' && { serviceTemplate: 'mobile_repair' as const }),
+        // Sample repair prices only when asked for; otherwise the shop starts empty.
+        ...(businessType !== 'RETAIL' && samplePrices && { serviceTemplate: 'mobile_repair' as const }),
       });
       // The guard opens the app on the Sell tab.
     } catch (e) {
@@ -81,7 +82,12 @@ export default function OnboardingScreen() {
         keyboardType="phone-pad"
         placeholder={t('onboarding.phonePlaceholder')}
       />
-      <BusinessTypePicker value={businessType} onChange={setBusinessType} />
+      <BusinessTypePicker
+        value={businessType}
+        onChange={setBusinessType}
+        samplePrices={samplePrices}
+        onSamplePricesChange={setSamplePrices}
+      />
       <View style={styles.currency}>
         <ThemedText type="small" themeColor="textSecondary">
           {t('onboarding.currency')}

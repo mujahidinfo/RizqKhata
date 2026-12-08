@@ -15,10 +15,20 @@ const OPTIONS: { type: BusinessType; icon: IconName; tint: string }[] = [
 ];
 
 /**
- * "What does your shop do?" — three big cards, then the service template for
- * service businesses (Release 1: mobile repair).
+ * "What does your shop do?" — three big cards, then (for service businesses,
+ * when `onSamplePricesChange` is given) an opt-in sample repair price list.
  */
-export function BusinessTypePicker({ value, onChange }: { value: BusinessType; onChange: (type: BusinessType) => void }) {
+export function BusinessTypePicker({
+  value,
+  onChange,
+  samplePrices = false,
+  onSamplePricesChange,
+}: {
+  value: BusinessType;
+  onChange: (type: BusinessType) => void;
+  samplePrices?: boolean;
+  onSamplePricesChange?: (on: boolean) => void;
+}) {
   const theme = useTheme();
   const t = useT();
   return (
@@ -58,33 +68,37 @@ export function BusinessTypePicker({ value, onChange }: { value: BusinessType; o
         );
       })}
 
-      {value !== 'RETAIL' && (
+      {value !== 'RETAIL' && onSamplePricesChange && (
         <View style={{ gap: Spacing.two, marginTop: Spacing.two }}>
           <ThemedText type="small" themeColor="textSecondary">
             {t('businessType.template')}
           </ThemedText>
-          <View
-            accessibilityRole="radio"
-            accessibilityState={{ selected: true }}
-            style={{
+          {/* Optional, off by default: a shop that isn't a phone repair shop shouldn't get its prices. */}
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: samplePrices }}
+            onPress={() => onSamplePricesChange(!samplePrices)}
+            style={({ pressed }) => ({
               flexDirection: 'row',
               alignItems: 'center',
               gap: Spacing.three,
               padding: Spacing.three,
               borderRadius: Radius.lg,
+              borderCurve: 'continuous',
               borderWidth: 1.5,
-              borderColor: theme.primary,
-              backgroundColor: `${theme.primary}0F`,
-            }}>
+              borderColor: samplePrices ? theme.primary : theme.border,
+              backgroundColor: samplePrices ? `${theme.primary}0F` : theme.backgroundElement,
+              opacity: pressed ? 0.8 : 1,
+            })}>
             <IconTile name="device" tint={TINT.sky} size={40} />
             <View style={{ flex: 1, gap: 2 }}>
-              <ThemedText type="smallBold">{t('businessType.mobileRepair')}</ThemedText>
+              <ThemedText type="smallBold">{t('businessType.samplePrices')}</ThemedText>
               <ThemedText type="caption" themeColor="textSecondary">
-                {t('businessType.mobileRepairHint')}
+                {t('businessType.samplePricesHint')}
               </ThemedText>
             </View>
-            <Icon name="check" size={22} color={theme.primary} />
-          </View>
+            <Icon name={samplePrices ? 'check' : 'circle'} size={22} color={samplePrices ? theme.primary : theme.textSecondary} />
+          </Pressable>
         </View>
       )}
     </View>

@@ -22,12 +22,16 @@ export default function BusinessTypeScreen() {
   const current = useBusinessType();
   const update = useUpdateShop();
   const [type, setType] = useState<BusinessType>(current);
+  const [samplePrices, setSamplePrices] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const save = async () => {
     setError(null);
     try {
-      await update.mutateAsync({ businessType: type, ...(type !== 'RETAIL' && { serviceTemplate: 'mobile_repair' as const }) });
+      await update.mutateAsync({
+        businessType: type,
+        ...(type !== 'RETAIL' && samplePrices && { serviceTemplate: 'mobile_repair' as const }),
+      });
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.back();
     } catch (e) {
@@ -38,7 +42,13 @@ export default function BusinessTypeScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <ScrollView contentContainerStyle={{ padding: Spacing.three, gap: Spacing.three }}>
-        <BusinessTypePicker value={type} onChange={setType} />
+        <BusinessTypePicker
+          value={type}
+          onChange={setType}
+          // Only offered when switching into services; the server skips it if services already exist.
+          samplePrices={samplePrices}
+          onSamplePricesChange={current === 'RETAIL' ? setSamplePrices : undefined}
+        />
         <ThemedText type="caption" themeColor="textSecondary">
           {t('businessType.settingHint')}
         </ThemedText>

@@ -169,9 +169,10 @@ export class BusinessesService {
           ...(serviceTemplate && { serviceTemplate }),
         },
       });
-      // Switching to services: seed the starter price list (once).
-      if (business.type !== 'RETAIL' && business.serviceTemplate) {
-        await seedServiceTemplate(tx, business, business.serviceTemplate as 'mobile_repair');
+      // Sample prices are opt-in: seed only when this request asks for them
+      // (and only once — skipped if the business already has services).
+      if (business.type !== 'RETAIL' && serviceTemplate) {
+        await seedServiceTemplate(tx, business, serviceTemplate);
       }
     });
     return this.currentShop(tenant);
